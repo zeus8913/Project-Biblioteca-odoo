@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Arquitectura de Seguridad y Control de Accesos
+        
+        Descripción:
+        Definición de la infraestructura de seguridad basada en roles (RBAC).
+        Este archivo establece las categorías de permisos, la jerarquía de grupos 
+        de usuarios y las reglas de visibilidad de datos (Record Rules).
+    -->
+    <data noupdate="1">
+
+        <!-- CATEGORÍA TÉCNICA: Agrupación lógica de permisos en la interfaz de usuario -->
+        <record id="module_category_biblioteca" model="ir.module.category">
+            <field name="name">Biblioteca</field>
+            <field name="description">Gestión de niveles de acceso para el personal de la biblioteca</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- GRUPO: BIBLIOTECARIO (Nivel Operativo)
+             Hereda permisos básicos de 'Usuario Interno' (base.group_user) -->
+        <record id="group_biblioteca_user" model="res.groups">
+            <field name="name">Bibliotecario</field>
+            <field name="category_id" ref="module_category_biblioteca"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- GRUPO: ADMINISTRADOR (Nivel Gerencial)
+             Implementa herencia funcional: automáticamente adquiere todos los 
+             permisos definidos para el grupo 'Bibliotecario'. -->
+        <record id="group_biblioteca_manager" model="res.groups">
+            <field name="name">Administrador de Biblioteca</field>
+            <field name="category_id" ref="module_category_biblioteca"/>
+            <field name="implied_ids" eval="[(4, ref('group_biblioteca_user'))]"/>
+        </record>
+
+
+        <!-- REGLAS DE REGISTRO (Record Rules): Control de visibilidad de datos -->
+
+        <!-- REGLA DE PRIVACIDAD: El Bibliotecario opera bajo un entorno segregado, 
+             visualizando exclusivamente los registros creados por él mismo. -->
+        <record id="rule_prestamo_bibliotecario" model="ir.rule">
+            <field name="name">Préstamos propios: Restricción por Propietario</field>
+            <field name="model_id" ref="model_biblioteca_prestamo"/>
+            <field name="groups" eval="[(4, ref('group_biblioteca_user'))]"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+
+        <!-- REGLA DE AUDITORÍA: El Administrador posee visibilidad global (bypass) 
+             sobre todos los registros del modelo de préstamos. -->
+        <record id="rule_prestamo_admin" model="ir.rule">
+            <field name="name">Todos los préstamos: Acceso Administrativo Global</field>
+            <field name="model_id" ref="model_biblioteca_prestamo"/>
+            <field name="groups" eval="[(4, ref('group_biblioteca_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+    </data>
+</odoo>

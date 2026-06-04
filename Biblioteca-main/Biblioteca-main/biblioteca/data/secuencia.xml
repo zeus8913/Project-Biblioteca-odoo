@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data noupdate="1">
+
+        <!-- SECUENCIA PRÉSTAMOS  -->
+        <record id="seq_biblioteca_prestamo" model="ir.sequence">
+            <field name="name">Préstamos</field>
+            <field name="code">biblioteca.prestamo</field>
+
+            <!-- Prefijo dinámico (AÑO) -->
+            <field name="prefix">PREST/%(year)s/</field>
+
+            <!-- Longitud -->
+            <field name="padding">5</field>
+
+            <!-- Control -->
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+
+            <!-- Multiempresa -->
+            <field name="company_id" eval="False"/>
+
+            <!-- Implementación segura -->
+            <field name="implementation">standard</field>
+        </record>
+
+        <record id="seq_biblioteca_socio" model="ir.sequence">
+            <field name="name">Secuencia de Socios de Biblioteca</field>
+            <field name="code">biblioteca.socio.seq</field>
+            <field name="prefix">SOCIO/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+
+    </data>
+
+</odoo>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca - Gestión de Multas
+        Sección: Herencia de Interfaz de Usuario (View Inheritance)
+        
+        Descripción:
+        Este archivo implementa la extensión de la vista de formulario original de 
+        préstamos. Se utiliza la técnica de herencia por referencia (inherit_id) 
+        para inyectar lógica de negocio específica de penalizaciones sin alterar 
+        la definición base del módulo principal.
+    -->
+    <record id="view_prestamo_form_inherit_multas" model="ir.ui.view">
+        <field name="name">biblioteca.prestamo.form.inherit.multas</field>
+        <field name="model">biblioteca.prestamo</field>
+        <!-- REFERENCIA TÉCNICA: Apunta al ID externo del formulario base -->
+        <field name="inherit_id" ref="biblioteca.view_biblioteca_prestamo_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- EXTENSIÓN DEL HEADER: 
+                 Inyección de disparador de acción (botón) para el flujo de cobranza.
+                 Implementa visibilidad condicional (invisible) basada en el valor del monto. -->
+            <xpath expr="//header" position="inside">
+                <button name="action_cobrar_multa" 
+                        string="Cobrar Multa" 
+                        type="object" 
+                        class="btn-primary" 
+                        invisible="multa == 0"/>
+            </xpath>
+
+            <!-- EXTENSIÓN DE CUERPO (SHEET):
+                 Adición del campo 'multa' en el bloque de control de fechas.
+                 Atributos:
+                 - widget="monetary": Formato automático según moneda del sistema.
+                 - decoration-danger: Alerta visual (color rojo) si el valor excede cero.
+                 - readonly="1": Garantiza la integridad del cálculo computado. -->
+            <xpath expr="//field[@name='fecha_devolucion_esperada']" position="after">
+                <field name="multa" 
+                       widget="monetary" 
+                       decoration-danger="multa > 0" 
+                       readonly="1"/>
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>

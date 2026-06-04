@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca - Gestión de Multas
+        Sección: Definición de Interfaces de Usuario (UI) para Pagos
+        
+        Descripción:
+        Implementación de las capas de presentación para el modelo 'biblioteca.pago.multa'.
+        Se enfoca en la trazabilidad financiera mediante sumatorias automáticas, 
+        indicadores de estado (badges) y control de inmutabilidad de registros pagados.
+    -->
+
+    <!-- 1. VISTA ESTRUCTURAL (TREE): 
+         Optimización para el seguimiento financiero. Implementa agregación 'sum' 
+         en el monto para auditoría rápida y semaforización de filas según el estado. -->
+    <record id="view_pago_multa_tree" model="ir.ui.view">
+        <field name="name">biblioteca.pago.multa.tree</field>
+        <field name="model">biblioteca.pago.multa</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'pagado'" decoration-info="state == 'borrador'">
+                <field name="name" string="Folio"/>
+                <field name="socio_id"/>
+                <!-- Agregación: Calcula el total de la columna en tiempo real -->
+                <field name="monto" sum="Total Recaudado"/>
+                <field name="fecha"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'pagado'" 
+                       decoration-info="state == 'borrador'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- 2. VISTA DETALLADA (FORM): 
+         Ciclo de vida del pago. Implementa lógica de 'readonly' condicionada 
+         al estado del registro para garantizar la integridad de la recaudación. -->
+    <record id="view_pago_multa_form" model="ir.ui.view">
+        <field name="name">biblioteca.pago.multa.form</field>
+        <field name="model">biblioteca.pago.multa</field>
+        <field name="arch" type="xml">
+            <form string="Pago de Multa">
+                <header>
+                    <!-- Disparador de Flujo: Transición de Borrador a Pagado -->
+                    <button name="action_confirmar_pago" 
+                            string="Confirmar Pago" 
+                            type="object" 
+                            class="oe_highlight" 
+                            invisible="state == 'pagado'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <!-- Identificador Único: Generado mediante secuencia automática -->
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <!-- Integridad: Bloqueo de edición una vez formalizado el pago -->
+                            <field name="socio_id" readonly="state == 'pagado'"/>
+                            <field name="monto" readonly="state == 'pagado'"/>
+                        </group>
+                        <group>
+                            <field name="fecha" readonly="state == 'pagado'"/>
+                            <field name="prestamo_id" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. ACCIÓN DE VENTANA (ACT_WINDOW): 
+         Despachador que orquesta la carga de los componentes de vista. -->
+    <record id="action_pago_multas" model="ir.actions.act_window">
+        <field name="name">Pagos de Multas</field>
+        <field name="res_model">biblioteca.pago.multa</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- 4. ARQUITECTURA DE MENÚ (MENUITEM): 
+         Punto de acceso integrado en el menú raíz del módulo de Biblioteca. -->
+    <menuitem id="menu_pago_multas" 
+              name="Pagos de Multas" 
+              parent="biblioteca.menu_biblioteca_root" 
+              action="action_pago_multas" 
+              sequence="20"/>
+</odoo>

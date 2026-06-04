@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Arquitectura de Navegación (Menús y Accesos)
+        
+        Descripción:
+        Define la jerarquía de navegación del sistema. Implementa seguridad 
+        basada en grupos (RBAC) para segmentar las funciones operativas de 
+        las administrativas.
+    -->
+
+    <!-- NODO RAÍZ: Aplicación principal
+         El acceso está restringido al grupo 'Bibliotecario', asegurando que la 
+         aplicación solo sea visible para personal autorizado. -->
+    <menuitem id="menu_biblioteca_root" 
+              name="Biblioteca" 
+              groups="biblioteca.group_biblioteca_user" 
+              web_icon="biblioteca,static/description/icon.png"
+              sequence="10"/>
+
+    <!-- CATEGORÍAS DE PRIMER NIVEL: Segmentación lógica de procesos -->
+    
+    <!-- Sección de transacciones y movimientos diarios -->
+    <menuitem id="menu_biblioteca_operaciones" 
+              name="Operaciones" 
+              parent="menu_biblioteca_root" 
+              sequence="10"/>
+
+    <!-- Sección de gestión de activos y registros maestros -->
+    <menuitem id="menu_biblioteca_catalogo" 
+              name="Catálogo" 
+              parent="menu_biblioteca_root" 
+              sequence="20"/>
+
+    <!-- SEGURIDAD AVANZADA: Sección restringida exclusivamente al 
+         rol 'Administrador de Biblioteca' para la gestión de parámetros técnicos. -->
+    <menuitem id="menu_biblioteca_configuracion" 
+              name="Configuración" 
+              parent="menu_biblioteca_root" 
+              sequence="30" 
+              groups="biblioteca.group_biblioteca_manager"/>
+
+    <!-- GESTIÓN DE OPERACIONES (Submenús) -->
+    
+    <!-- Acceso a la gestión del ciclo de vida de los préstamos -->
+    <menuitem id="menu_biblioteca_prestamo" 
+              name="Préstamos" 
+              parent="menu_biblioteca_operaciones" 
+              action="action_biblioteca_prestamo" 
+              sequence="10"/>
+
+    <!-- GESTIÓN DE CATÁLOGO (Submenús) -->
+    
+    <!-- Gestión de activos literarios -->
+    <menuitem id="menu_biblioteca_libro" 
+              name="Libros" 
+              parent="menu_biblioteca_catalogo" 
+              action="action_biblioteca_libro" 
+              sequence="10"/>
+
+    <!-- Gestión de registros de autores y propiedad intelectual -->
+    <menuitem id="menu_biblioteca_autor" 
+              name="Autores" 
+              parent="menu_biblioteca_catalogo" 
+              action="action_biblioteca_autor" 
+              sequence="20"/>
+
+    <!-- Gestión de base de datos de Socios (res.partner) 
+         Centralizado en catálogo para facilitar la consulta operativa. -->
+    <menuitem id="menu_biblioteca_socio" 
+              name="Socios" 
+              parent="menu_biblioteca_catalogo" 
+              action="action_biblioteca_res_partner" 
+              sequence="30"/>
+    
+</odoo>

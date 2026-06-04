@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca - Gestión de Multas
+        Sección: Arquitectura de Reportes (QWeb Engine)
+        
+        Descripción:
+        Definición de la infraestructura de impresión para el resumen de cobranza.
+        Implementa el uso de variables temporales y acumuladores para generar 
+        totales financieros dinámicos en documentos PDF.
+    -->
+
+    <!-- DEFINICIÓN DEL REPORTE (Action Report):
+         Configura el servicio de impresión, asociando el modelo de datos 
+         con la plantilla de renderizado y el tipo de salida (PDF). -->
+    <record id="action_report_multas" model="ir.actions.report">
+        <field name="name">Resumen de Multas</field>
+        <field name="model">biblioteca.pago.multa</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">biblioteca_multas.report_multas_template</field>
+        <field name="binding_model_id" ref="model_biblioteca_pago_multa"/>
+    </record>
+
+    <!-- PLANTILLA DE REPORTE (Template):
+         Estructura HTML/QWeb con lógica de agregación de datos. -->
+    <template id="report_multas_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <!-- TÍTULO CORPORATIVO: Centrado y estandarizado -->
+                    <h2 class="text-center">Resumen de Pagos de Multas</h2>
+                    <br/>
+                    
+                    <table class="table table-bordered">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Referencia</th>
+                                <th>Socio</th>
+                                <th>Fecha</th>
+                                <th class="text-right">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- LÓGICA DE ACUMULACIÓN:
+                                 Se inicializa la variable 'total_recaudado' para el cálculo 
+                                 de la sumatoria final de la tabla. -->
+                            <t t-set="total_recaudado" t-value="0"/>
+                            
+                            <!-- BUCLE DE DATOS: Itera sobre los registros seleccionados (docs) -->
+                            <t t-foreach="docs" t-as="o">
+                                <tr>
+                                    <td><span t-field="o.name"/></td>
+                                    <td><span t-field="o.socio_id.name"/></td>
+                                    <td><span t-field="o.fecha"/></td>
+                                    <td class="text-right">
+                                        <!-- WIDGET MONETARIO: Garantiza el formato según moneda de la compañía -->
+                                        <span t-field="o.monto" t-options='{"widget": "monetary", "display_currency": res_company.currency_id}'/>
+                                        <!-- INCREMENTO: Sumatoria de montos en cada iteración -->
+                                        <t t-set="total_recaudado" t-value="total_recaudado + o.monto"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <!-- PIE DE TABLA (Resumen Financiero):
+                                 Presenta el cálculo final acumulado en la variable 'total_recaudado'. -->
+                            <tr class="table-active">
+                                <td colspan="3" class="text-right"><strong>Total General:</strong></td>
+                                <td class="text-right">
+                                    <strong><t t-esc="total_recaudado" t-options='{"widget": "monetary", "display_currency": res_company.currency_id}'/></strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

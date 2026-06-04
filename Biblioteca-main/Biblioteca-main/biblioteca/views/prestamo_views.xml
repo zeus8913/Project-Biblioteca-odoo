@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Capa de Presentación - Gestión Operativa (Préstamos)
+        
+        Descripción:
+        Definición de las interfaces para el modelo 'biblioteca.prestamo'. 
+        Implementa flujos de trabajo (workflow) mediante botones de estado, 
+        control visual de morosidad y acceso directo a herramientas de procesamiento masivo.
+    -->
+
+    <!-- VISTA LISTA (TREE): 
+         Optimización visual para la auditoría rápida de plazos y estados. 
+         Incluye botones de acción masiva en el header y borrado controlado por seguridad. -->
+    <record id="view_biblioteca_prestamo_tree" model="ir.ui.view">
+        <field name="name">biblioteca.prestamo.tree</field>
+        <field name="model">biblioteca.prestamo</field>
+        <field name="arch" type="xml">
+            <tree string="Préstamos" 
+                  delete="0" 
+                  decoration-info="state == 'prestado'" 
+                  decoration-danger="state == 'vencido'">
+                <header>
+                    <!-- INTEGRACIÓN WIZARD: Llamada a la acción transitoria para gestión masiva -->
+                    <button name="%(biblioteca.action_biblioteca_prestamo_wizard)d" 
+                            string="Préstamo Masivo" 
+                            type="action" 
+                            class="oe_highlight" 
+                            groups="biblioteca.group_biblioteca_user"/>
+                </header>
+                <field name="name"/>
+                <field name="socio_id"/>
+                <field name="libro_id"/>
+                <!-- BADGE DINÁMICO: Semaforización de estados para facilitar la lectura operativa -->
+                <field name="state" 
+                       widget="badge" 
+                       decoration-success="state == 'devuelto'" 
+                       decoration-info="state == 'borrador'"
+                       decoration-warning="state == 'prestado'"
+                       decoration-danger="state == 'vencido'"/>
+                <!-- BOTÓN DE ACCIÓN: Eliminación restringida a nivel de línea para Administradores -->
+                <button name="unlink" type="object" icon="fa-trash" title="Eliminar" 
+                        groups="biblioteca.group_biblioteca_manager" confirm="¿Desea eliminar este préstamo permanentemente?"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- VISTA KANBAN: Gestión ágil visual por etapas (Pipeline de Préstamos) -->
+    <record id="view_biblioteca_prestamo_kanban" model="ir.ui.view">
+        <field name="name">biblioteca.prestamo.kanban</field>
+        <field name="model">biblioteca.prestamo</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false">
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click shadow-sm border-left-4">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="text-muted">
+                                    <i class="fa fa-book"/> <field name="libro_id"/>
+                                </div>
+                                <div>
+                                    <i class="fa fa-user"/> <field name="socio_id"/>
+                                </div>
+                                <div class="mt-2 text-end">
+                                    <field name="state" widget="label_selection" 
+                                           options="{'classes': {'borrador': 'default', 'prestado': 'info', 'devuelto': 'success', 'vencido': 'danger'}}"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- VISTA FORMULARIO: Implementación del Ciclo de Vida del Registro.
+         Controla la edición de campos críticos según el estado actual del préstamo. -->
+    <record id="view_biblioteca_prestamo_form" model="ir.ui.view">
+        <field name="name">biblioteca.prestamo.form</field>
+        <field name="model">biblioteca.prestamo</field>
+        <field name="arch" type="xml">
+            <form string="Préstamo" delete="0"> 
+                <header>
+                    <!-- BOTONES DE MÉTODO: Disparadores de lógica de negocio (Python) -->
+                    <button name="action_confirmar" string="Confirmar Préstamo" type="object" class="oe_highlight" 
+                            invisible="state != 'borrador'" icon="fa-check"/>
+                    <button name="action_devolver" string="Marcar como Devuelto" type="object" class="btn-success" 
+                            invisible="state != 'prestado'" icon="fa-undo"/>
+                    <button name="action_borrador" string="Reset a Borrador" type="object" 
+                            invisible="state not in ['prestado', 'vencido', 'devuelto']" 
+                            groups="biblioteca.group_biblioteca_manager" icon="fa-refresh"/>
+                    
+                    <field name="state" widget="statusbar" statusbar_visible="borrador,prestado,devuelto"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Información del Préstamo">
+                            <!-- BLOQUEO DE EDICIÓN: Restricción de campos una vez confirmado el préstamo -->
+                            <field name="libro_id" readonly="state != 'borrador'" options="{'no_create': True}"/>
+                            <field name="socio_id" readonly="state != 'borrador'" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Fechas y Control">
+                            <field name="fecha_prestamo"/>
+                            <field name="fecha_devolucion_esperada" readonly="state != 'borrador'"/>
+                            <field name="fecha_devolucion_real" invisible="state != 'devuelto'" readonly="1"/>
+                            <!-- INDICADOR DE MORA: Campo dinámico con alerta visual si existen días de retraso -->
+                            <field name="dias_retraso" invisible="dias_retraso == 0" decoration-danger="dias_retraso > 0" widget="badge"/>
+                        </group>
+                    </group>
+                </sheet>
+                <!-- AUDITORÍA (CHATTER): Seguimiento de cambios y comunicación interna -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACCIÓN: Define el punto de entrada y los modos de visualización disponibles -->
+    <record id="action_biblioteca_prestamo" model="ir.actions.act_window">
+        <field name="name">Gestión de Préstamos</field>
+        <field name="res_model">biblioteca.prestamo</field>
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+</odoo>

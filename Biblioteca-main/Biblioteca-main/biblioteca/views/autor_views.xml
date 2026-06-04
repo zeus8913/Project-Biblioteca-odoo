@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Definición de Capa de Presentación (Vistas de Autores)
+        
+        Descripción:
+        Implementación de la interfaz para el modelo 'biblioteca.autor'.
+        Se aplican componentes de diseño avanzado para optimizar la experiencia 
+        de usuario (UX) y facilitar el acceso a la información relacionada.
+    -->
+
+    <!-- VISTA ESTRUCTURAL (TREE): Definición de la visualización en modo lista. 
+         Incluye funciones de ordenamiento y agregaciones financieras/numéricas. -->
+    <record id="view_biblioteca_autor_tree" model="ir.ui.view">
+        <field name="name">biblioteca.autor.tree</field>
+        <field name="model">biblioteca.autor</field>
+        <field name="arch" type="xml">
+            <tree string="Autores" default_order="name asc">
+                <field name="name"/>
+                <field name="nacionalidad"/>
+                <!-- Agregación: 'sum' para visualización de totales en el pie de la lista -->
+                <field name="cantidad_libros" string="Libros Publicados" sum="Total Libros"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- VISTA DETALLADA (FORM): Arquitectura de formulario avanzado.
+         Implementa Smart Buttons, Notebooks para gestión de relaciones y Chatter para auditoría. -->
+    <record id="view_biblioteca_autor_form" model="ir.ui.view">
+        <field name="name">biblioteca.autor.form</field>
+        <field name="model">biblioteca.autor</field>
+        <field name="arch" type="xml">
+            <form string="Autor">
+                <sheet>
+                    <!-- SMART BUTTONS (oe_button_box): 
+                         Acceso directo a registros relacionados mediante paso de contexto. -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(biblioteca.action_biblioteca_libro)d" 
+                                type="action" 
+                                class="oe_stat_button" 
+                                icon="fa-book" 
+                                context="{'search_default_autor_id': active_id}">
+                            <field name="cantidad_libros" widget="statinfo" string="Libros"/>
+                        </button>
+                    </div>
+
+                    <!-- HEADER DE IDENTIDAD: Gestión de avatares y títulos de registro -->
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nombre del Autor"/>
+                        <h1>
+                            <field name="name" placeholder="Ej. Gabriel García Márquez" required="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Datos Personales">
+                            <field name="fecha_nacimiento"/>
+                            <field name="nacionalidad"/>
+                        </group>
+                        <group string="Estadísticas">
+                            <label for="cantidad_libros"/>
+                            <div class="o_row">
+                                <field name="cantidad_libros" readonly="1"/>
+                                <span> libros registrados</span>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- COMPONENTE NOTEBOOK: Segmentación de información secundaria (One2many) -->
+                    <notebook>
+                        <page string="Biografía" name="biografia">
+                            <!-- Widget HTML: Permite edición de texto enriquecido (Rich Text) -->
+                            <field name="biografia" widget="html" placeholder="Breve historia del autor..." nolabel="1"/>
+                        </page>
+                        <page string="Libros Publicados" name="libros">
+                            <field name="libro_ids" readonly="1">
+                                <tree>
+                                    <field name="name" string="Título"/>
+                                    <field name="categoria"/>
+                                    <!-- Visualización Booleana y de Estado mediante badges decorativos -->
+                                    <field name="disponible" widget="boolean_toggle"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'disponible'" decoration-info="state == 'prestado'"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- SISTEMA DE AUDITORÍA (CHATTER): 
+                     Mantiene la trazabilidad de cambios, logs de comunicación y planificación de tareas. -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACCIÓN DE VENTANA (ACT_WINDOW): Punto de entrada para el menú de navegación -->
+    <record id="action_biblioteca_autor" model="ir.actions.act_window">
+        <field name="name">Autores</field>
+        <field name="res_model">biblioteca.autor</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crea el primer autor en tu base de datos.
+            </p>
+        </field>
+    </record>
+</odoo>

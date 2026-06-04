@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_libro_user,libro.user,model_biblioteca_libro,biblioteca.group_biblioteca_user,1,0,0,0
+access_libro_manager,libro.manager,model_biblioteca_libro,biblioteca.group_biblioteca_manager,1,1,1,1
+access_autor_user,autor.user,model_biblioteca_autor,biblioteca.group_biblioteca_user,1,0,0,0
+access_autor_manager,autor.manager,model_biblioteca_autor,biblioteca.group_biblioteca_manager,1,1,1,1
+access_prestamo_user,prestamo.user,model_biblioteca_prestamo,biblioteca.group_biblioteca_user,1,1,1,0
+access_prestamo_manager,prestamo.manager,model_biblioteca_prestamo,biblioteca.group_biblioteca_manager,1,1,1,1
+access_prestamo_wizard_user,prestamo.wizard.user,model_biblioteca_prestamo_wizard,biblioteca.group_biblioteca_user,1,1,1,1
+access_prestamo_wizard_manager,prestamo.wizard.manager,model_biblioteca_prestamo_wizard,biblioteca.group_biblioteca_manager,1,1,1,1

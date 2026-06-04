@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Extensión del Modelo Estándar (res.partner)
+        
+        Descripción:
+        Implementación de herencia visual sobre el modelo nativo de contactos de Odoo.
+        Se integran funcionalidades de socio bibliotecario, trazabilidad de activos 
+        y métricas de rendimiento (Smart Buttons) mediante el uso de XPath.
+    -->
+
+    <!-- HERENCIA DE VISTA (FORM): Inyección de lógica bibliotecaria en Contactos.
+         Utiliza 'inherit_id' para referenciar la arquitectura base del núcleo de Odoo. -->
+    <record id="view_partner_form_inherit_biblioteca" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.biblioteca</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- SMART BUTTON: Indicador de métricas operativas en tiempo real.
+                 Proporciona acceso directo a los registros relacionados del socio 
+                 y muestra un contador dinámico mediante el widget 'statinfo'. -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_ver_prestamos" 
+                        type="object" 
+                        class="oe_stat_button" 
+                        icon="fa-book"
+                        invisible="es_socio_biblioteca == False">
+                    <field name="prestamos_activos_count" widget="statinfo" string="Préstamos"/>
+                </button>
+            </xpath>
+            
+            <!-- PESTAÑA PERSONALIZADA (Notebook Page): 
+                 Segmentación de metadatos bibliotecarios. Implementa visibilidad 
+                 condicional para campos técnicos como el número de socio. -->
+            <xpath expr="//page[@name='contact_addresses']" position="after">
+                <page string="Biblioteca" name="biblioteca_info">
+                    <group>
+                        <group string="Información de Socio">
+                            <field name="es_socio_biblioteca"/>
+                            <field name="numero_socio" invisible="es_socio_biblioteca == False" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <!-- RELACIÓN ONE2MANY: Visualización integrada del historial transaccional.
+                         Aplica decoradores de color para identificar rápidamente el estado de activos. -->
+                    <separator string="Historial de Préstamos"/>
+                    <field name="prestamo_ids" readonly="1">
+                        <tree decoration-info="state == 'prestado'" decoration-danger="state == 'vencido'">
+                            <field name="name" string="Folio"/>
+                            <field name="libro_id"/>
+                            <field name="fecha_prestamo"/>
+                            <field name="state" widget="badge"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ACCIÓN FILTRADA: Definición del segmento de negocio 'Socios'.
+         Utiliza 'domain' para restringir la vista a contactos con perfil bibliotecario 
+         y 'context' para automatizar la creación de nuevos registros con dicho perfil. -->
+    <record id="action_biblioteca_res_partner" model="ir.actions.act_window">
+        <field name="name">Socios de Biblioteca</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('es_socio_biblioteca', '=', True)]</field>
+        <field name="context">{'default_es_socio_biblioteca': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registre el primer socio para habilitar la gestión de préstamos.
+            </p>
+        </field>
+    </record>
+</odoo>

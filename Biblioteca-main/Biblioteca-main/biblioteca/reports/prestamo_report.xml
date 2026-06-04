@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Motor de Reportes (QWeb Engine)
+        
+        Descripción:
+        Implementación del sistema de generación de documentos PDF para la Ficha de Préstamo.
+        Utiliza el motor QWeb para renderizar HTML/CSS transformándolo en documentos 
+        administrativos con validez legal interna para la institución.
+    -->
+    <data>
+        <!-- DEFINICIÓN TÉCNICA DEL REPORTE:
+             Configura el punto de entrada (acción) en el cliente web y vincula 
+             el modelo de datos con la plantilla visual. -->
+        <record id="action_report_prestamo_ficha" model="ir.actions.report">
+            <field name="name">Ficha de Préstamo</field>
+            <field name="model">biblioteca.prestamo</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">biblioteca.report_prestamo_template</field>
+            <field name="binding_model_id" ref="model_biblioteca_prestamo"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <!-- PLANTILLA ARQUITECTÓNICA (TEMPLATE):
+             Estructura la información dinámica mediante el uso de directivas 't-field' 
+             y lógica condicional 't-if'. -->
+        <template id="report_prestamo_template">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.external_layout">
+                        <!-- Contenedor Principal: Definición de tipografías y paleta cromática corporativa -->
+                        <div class="page" style="font-family: 'Helvetica', 'Arial', sans-serif; color: #333;">
+                            
+                            <!-- ENCABEZADO ESTRUCTURAL:
+                                 Manejo de Folio (name) y lógica de estilos condicionales (t-attf-class) 
+                                 para la visualización de estados mediante badges de Bootstrap. -->
+                            <div class="row mb-4" style="border-bottom: 3px solid #714B67;">
+                                <div class="col-8">
+                                    <h2 style="color: #714B67; margin-bottom: 5px;">FICHA DE PRÉSTAMO</h2>
+                                    <h4 class="text-muted"><t t-esc="doc.name"/></h4>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <!-- BADGE DINÁMICO: Evaluación de estados (Success/Danger/Warning)
+                                         Traduce el valor técnico del Selection a texto legible mediante dict(). -->
+                                    <div t-if="doc.state" 
+                                         t-attf-class="badge #{'bg-success' if doc.state == 'devuelto' else 'bg-danger' if doc.state == 'vencido' else 'bg-warning'} text-uppercase"
+                                         style="padding: 10px 15px; font-size: 14px; color: white; border-radius: 5px;">
+                                        <t t-esc="dict(doc._fields['state'].selection).get(doc.state)"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BLOQUE INFORMATIVO:
+                                 Relaciones Many2one para la extracción de datos del Socio (res.partner) 
+                                 y control de cronogramas de devolución. -->
+                            <div class="row">
+                                <div class="col-6">
+                                    <h5 style="background-color: #f8f9fa; padding: 10px; border-left: 5px solid #714B67;">
+                                        DATOS DEL SOCIO
+                                    </h5>
+                                    <div style="padding-left: 15px; line-height: 1.6;">
+                                        <strong>Nombre:</strong> <span t-field="doc.socio_id.name"/><br/>
+                                        <strong>Nº Socio:</strong> <span t-field="doc.socio_id.numero_socio"/><br/>
+                                        <strong>Email:</strong> <span t-field="doc.socio_id.email"/><br/>
+                                        <strong>Teléfono:</strong> <span t-field="doc.socio_id.phone"/>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <h5 style="background-color: #f8f9fa; padding: 10px; border-left: 5px solid #714B67;">
+                                        CONTROL DE FECHAS
+                                    </h5>
+                                    <div style="padding-left: 15px; line-height: 1.6;">
+                                        <strong>Fecha Préstamo:</strong> <span t-field="doc.fecha_prestamo"/><br/>
+                                        <strong>Fecha Esperada:</strong> <span t-field="doc.fecha_devolucion_esperada"/><br/>
+                                        <!-- Lógica de Visibilidad: Solo muestra la fecha real si el libro ha sido retornado -->
+                                        <t t-if="doc.fecha_devolucion_real">
+                                            <strong style="color: #28a745;">Devolución Real:</strong> <span t-field="doc.fecha_devolucion_real"/>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TABLA TÉCNICA DE ACTIVOS:
+                                 Muestra los metadatos del objeto 'biblioteca.libro' vinculado. -->
+                            <div class="row mt-5">
+                                <div class="col-12">
+                                    <table class="table table-sm table-bordered" style="border-collapse: collapse; width: 100%;">
+                                        <thead style="background-color: #714B67; color: white; text-align: center;">
+                                            <tr>
+                                                <th style="width: 50%;">TÍTULO DEL LIBRO</th>
+                                                <th style="width: 30%;">AUTOR</th>
+                                                <th style="width: 20%;">ISBN</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody style="text-align: center;">
+                                            <tr>
+                                                <td style="padding: 12px;"><span t-field="doc.libro_id.name"/></td>
+                                                <td><span t-field="doc.libro_id.autor_id.name"/></td>
+                                                <td><span t-field="doc.libro_id.isbn"/></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- ÁREA DE FORMALIZACIÓN:
+                                 Diseño de espacios para firmas que validan el proceso administrativo. -->
+                            <div class="row" style="margin-top: 120px;">
+                                <div class="col-5 text-center" style="border-top: 1px solid #ccc; padding-top: 10px;">
+                                    <p><strong>Firma del Socio</strong></p>
+                                    <small class="text-muted"><t t-esc="doc.socio_id.name"/></small>
+                                </div>
+                                <div class="col-2"></div>
+                                <div class="col-5 text-center" style="border-top: 1px solid #ccc; padding-top: 10px;">
+                                    <p><strong>Sello y Firma Biblioteca</strong></p>
+                                </div>
+                            </div>
+
+                            <!-- CLÁUSULAS ADMINISTRATIVAS:
+                                 Pie de página con información calculada dinámicamente sobre la mora. -->
+                            <div class="row mt-5">
+                                <div class="col-12 text-center">
+                                    <p style="font-size: 10px; color: #777;">
+                                        * Por favor, conserve esta ficha. El retraso en la devolución genera una penalización de 
+                                        <strong><span t-esc="doc.dias_retraso"/> días de mora</strong> si aplica.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

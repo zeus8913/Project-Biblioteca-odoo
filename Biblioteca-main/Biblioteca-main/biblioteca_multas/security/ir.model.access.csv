@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pago_multa_user,pago.multa.user,model_biblioteca_pago_multa,biblioteca.group_biblioteca_user,1,1,1,0
+access_pago_multa_manager,pago.multa.manager,model_biblioteca_pago_multa,biblioteca.group_biblioteca_manager,1,1,1,1

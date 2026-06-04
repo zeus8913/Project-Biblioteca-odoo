@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Gestión de Identificadores Únicos (Secuencias)
+        
+        Descripción:
+        Definición de contadores automáticos para la identificación de registros. 
+        Utiliza prefijos dinámicos por año y relleno de ceros para mantener la 
+        trazabilidad y el orden administrativo. El atributo 'noupdate="1"' 
+        asegura que el contador no se reinicie al actualizar el módulo.
+    -->
+    <data noupdate="1">
+
+        <!-- SECUENCIA: GESTIÓN DE PRÉSTAMOS
+             Lógica: Genera una referencia única para cada préstamo realizado.
+             Prefijo: PREST/AÑO/ (Ej. PREST/2024/00001)
+             Reinicio: Automático mediante rangos de fechas (use_date_range). -->
+        <record id="seq_biblioteca_prestamo" model="ir.sequence">
+            <field name="name">Biblioteca: Secuencia de Préstamos</field>
+            <field name="code">biblioteca.prestamo</field>
+            <field name="prefix">PREST/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="use_date_range">True</field>
+            <field name="implementation">standard</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- SECUENCIA: REGISTRO DE SOCIOS
+             Lógica: Asigna un código de membresía único a los nuevos socios.
+             Prefijo: SOCIO/AÑO/ (Ej. SOCIO/2024/00001)
+             Relleno: 5 dígitos para soportar hasta 99,999 registros anuales. -->
+        <record id="seq_biblioteca_socio" model="ir.sequence">
+            <field name="name">Biblioteca: Secuencia de Socios</field>
+            <field name="code">biblioteca.socio.seq</field>
+            <field name="prefix">SOCIO/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="use_date_range">True</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

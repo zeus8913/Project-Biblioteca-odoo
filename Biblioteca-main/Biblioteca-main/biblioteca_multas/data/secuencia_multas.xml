@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca - Gestión de Multas
+        Sección: Infraestructura de Datos Técnicos (Secuencias)
+        
+        Descripción:
+        Definición del motor de numeración automática para el modelo de pagos.
+        Garantiza la generación de folios correlativos y únicos, facilitando 
+        el control administrativo y la búsqueda de comprobantes de cobro.
+    -->
+    <data noupdate="1">
+
+        <!-- CONFIGURACIÓN DE SECUENCIA:
+             Genera identificadores con el formato 'MULTA-00001'.
+             
+             Atributos:
+             - code: Identificador técnico utilizado en Python (next_by_code).
+             - prefix: Prefijo alfanumérico para identificación rápida del tipo de documento.
+             - padding: Define la longitud de la parte numérica (relleno con ceros a la izquierda).
+             - company_id: Establecido en False para permitir su uso en entornos multi-compañía si se requiere. -->
+        <record id="seq_pago_multa" model="ir.sequence">
+            <field name="name">Secuencia de Pagos de Multa: Control de Folios</field>
+            <field name="code">biblioteca.pago.multa</field>
+            <field name="prefix">MULTA-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

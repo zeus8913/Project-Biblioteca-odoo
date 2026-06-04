@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Procesos Transitorios (Wizards)
+        
+        Descripción:
+        Implementación de la interfaz para 'biblioteca.prestamo.wizard'. 
+        Este componente permite la creación ágil y masiva de registros de préstamos 
+        optimizando el flujo operativo mediante un modelo de datos temporal.
+    -->
+
+    <!-- VISTA FORMULARIO (WIZARD): 
+         Diseñada para presentarse en una ventana modal (target='new'). 
+         Incluye elementos informativos y controles de validación visual. -->
+    <record id="view_biblioteca_prestamo_wizard_form" model="ir.ui.view">
+        <field name="name">biblioteca.prestamo.wizard.form</field>
+        <field name="model">biblioteca.prestamo.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Crear Préstamos Masivos">
+                <header>
+                    <!-- Alerta de Usuario: Guía rápida integrada en el header del wizard -->
+                    <p class="alert alert-info text-center" role="alert" style="margin-bottom:0px;">
+                        <i class="fa fa-info-circle mr-1"/>
+                        Seleccione el socio y los libros disponibles para procesar el préstamo.
+                    </p>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="socio_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="fecha_devolucion_esperada"/>
+                        </group>
+                    </group>
+                    
+                    <!-- Selección Múltiple: Relación Many2many para la asignación masiva de activos -->
+                    <separator string="Libros para el Socio" icon="fa-book"/>
+                    <field name="libro_ids" nolabel="1">
+                        <tree>
+                            <field name="name" string="Título"/>
+                            <field name="autor_id"/>
+                            <field name="categoria" widget="badge"/>
+                        </tree>
+                    </field>
+                </sheet>
+                <footer>
+                    <!-- Acciones de Cierre: Ejecución de lógica de negocio o cancelación del proceso -->
+                    <button name="action_crear_prestamos" 
+                            string="Procesar Préstamos" 
+                            type="object" 
+                            class="btn-primary" 
+                            icon="fa-gears"
+                            data-hotkey="q"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel" data-hotkey="z"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACCIÓN CONTEXTUAL (ACT_WINDOW): 
+         Configuración del disparador del wizard. El uso de 'binding_model_id' 
+         integra esta acción en el menú 'Acciones' del modelo de préstamos. -->
+    <record id="action_biblioteca_prestamo_wizard" model="ir.actions.act_window">
+        <field name="name">Préstamo Masivo</field>
+        <field name="res_model">biblioteca.prestamo.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <!-- Integración en UI: Vínculo con la vista lista del modelo de destino -->
+        <field name="binding_model_id" ref="biblioteca.model_biblioteca_prestamo"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

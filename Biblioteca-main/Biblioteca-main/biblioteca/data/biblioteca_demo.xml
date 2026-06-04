@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Gestión de Datos Maestros (Master Data)
+        
+        Descripción: 
+        Define el catálogo inicial de registros para garantizar la operatividad inmediata
+        del sistema. Se utiliza el atributo 'noupdate="1"' para asegurar la persistencia
+        de los datos ante actualizaciones de software y permitir la edición manual
+        por parte de los administradores sin riesgo de sobreescritura.
+    -->
+    <data noupdate="1">
+
+        <!-- REGISTROS: AUTORES (biblioteca.autor) 
+             Estructura base para la gestión de propiedad intelectual y catálogo. -->
+        <record id="autor_dante" model="biblioteca.autor">
+            <field name="name">Dante Alighieri</field>
+        </record>
+
+        <record id="autor_tolkien" model="biblioteca.autor">
+            <field name="name">J.R.R. Tolkien</field>
+        </record>
+
+        <record id="autor_martin" model="biblioteca.autor">
+            <field name="name">George R.R. Martin</field>
+        </record>
+
+        <record id="autor_gabo" model="biblioteca.autor">
+            <field name="name">Gabriel García Márquez</field>
+        </record>
+
+
+        <!-- REGISTROS: LIBROS (biblioteca.libro) 
+             Integridad Referencial: Se implementa el uso de 'ref' para vincular
+             los registros con sus respectivos autores mediante IDs externos. -->
+
+        <record id="libro_divina_comedia" model="biblioteca.libro">
+            <field name="name">La Divina Comedia</field>
+            <field name="autor_id" ref="autor_dante"/>
+            <field name="isbn">9789-583-000-76-8</field>
+            <field name="categoria">novela</field>
+        </record>
+
+        <record id="libro_comunidad_anillo" model="biblioteca.libro">
+            <field name="name">El Señor De Los Anillos: La Comunidad Del Anillo</field>
+            <field name="autor_id" ref="autor_tolkien"/>
+            <field name="isbn">9788-445-009-59-8</field>
+            <field name="categoria">fantasia</field>
+        </record>
+
+        <record id="libro_hobbit" model="biblioteca.libro">
+            <field name="name">El Hobbit</field>
+            <field name="autor_id" ref="autor_tolkien"/>
+            <field name="isbn">9788-445-013-94-6</field>
+            <field name="categoria">fantasia</field>
+        </record>
+
+        <record id="libro_juego_tronos" model="biblioteca.libro">
+            <field name="name">Juego De Tronos (Canción de Hielo y Fuego 1)</field>
+            <field name="autor_id" ref="autor_martin"/>
+            <field name="isbn">978-628-7513-97-6</field>
+            <field name="categoria">fantasia</field>
+        </record>
+
+        <record id="libro_choque_reyes" model="biblioteca.libro">
+            <field name="name">El Caballero De Los Siete Reinos</field>
+            <field name="autor_id" ref="autor_martin"/>
+            <field name="isbn">9788-466-333-46-7</field>
+            <field name="categoria">novela</field>
+        </record>
+
+        <record id="libro_cien_anos" model="biblioteca.libro">
+            <field name="name">Cien Años De Soledad</field>
+            <field name="autor_id" ref="autor_gabo"/>
+            <field name="isbn">978-958-5458-37-6</field>
+            <field name="categoria">novela</field>
+        </record>
+    </data>
+</odoo>

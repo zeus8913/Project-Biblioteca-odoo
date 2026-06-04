@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 
+        Módulo: Biblioteca Municipal
+        Sección: Capa de Presentación - Gestión de Catálogo (Libros)
+        
+        Descripción:
+        Definición de interfaces para el modelo 'biblioteca.libro'. 
+        Implementa lógica de visualización basada en estados (decorations),
+        restricciones de seguridad por grupos y componentes enriquecidos (Chatter).
+    -->
+
+    <!-- VISTA ESTRUCTURAL (TREE): 
+         Implementa 'decorations' en el nodo raíz para cambiar el color de la fila 
+         según la disponibilidad y utiliza badges para la categorización visual. -->
+    <record id="view_biblioteca_libro_tree" model="ir.ui.view">
+        <field name="name">biblioteca.libro.tree</field>
+        <field name="model">biblioteca.libro</field>
+        <field name="arch" type="xml">
+            <tree string="Libros" decoration-success="disponible" decoration-danger="not disponible">
+                <field name="name" string="Título"/>
+                <field name="autor_id"/>
+                <field name="isbn"/>
+                <field name="categoria" widget="badge"/>
+                <!-- Atributos de decoración: Gestión visual de estados del activo -->
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'disponible'" 
+                       decoration-info="state == 'prestado'"/>
+                <field name="disponible" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- VISTA DETALLADA (FORM): 
+         Arquitectura de formulario con segregación de funciones (Smart Fields)
+         y seguridad aplicada a nivel de campo mediante el atributo 'groups'. -->
+    <record id="view_biblioteca_libro_form" model="ir.ui.view">
+        <field name="name">biblioteca.libro.form</field>
+        <field name="model">biblioteca.libro</field>
+        <field name="arch" type="xml">
+            <form string="Libro">
+                <sheet>
+                    <!-- Gestión de Identidad Visual: Integración de imágenes binarias -->
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name" string="Título del Libro"/>
+                        <h1><field name="name" placeholder="Ej. Cien Años de Soledad"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Detalles de Publicación">
+                            <field name="autor_id" options="{'no_create': True, 'no_open': False}"/>
+                            <field name="isbn"/>
+                            <field name="categoria"/>
+                        </group>
+                        <group string="Administración">
+                            <field name="currency_id" invisible="1"/>
+                            <!-- SEGURIDAD: El acceso al campo 'precio' está restringido exclusivamente
+                                 al rol Administrador de Biblioteca (RBAC). -->
+                            <field name="precio" widget="monetary" groups="biblioteca.group_biblioteca_manager"/>
+                            
+                            <label for="disponible"/>
+                            <div class="o_row">
+                                <field name="disponible" widget="boolean_toggle"/>
+                                <!-- VISIBILIDAD DINÁMICA: Mensajes informativos que reaccionan 
+                                     al estado del booleano en tiempo real. -->
+                                <span class="text-muted" invisible="disponible == True">No disponible (en préstamo)</span>
+                                <span class="text-success" invisible="disponible == False">Disponible para préstamo</span>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Sinopsis" name="sinopsis">
+                            <field name="descripcion" placeholder="Resumen del libro..." widget="html"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- SISTEMA DE AUDITORÍA Y COLABORACIÓN (Chatter):
+                     Registra el historial de modificaciones (log) y permite la gestión de actividades. -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACCIÓN DE VENTANA (ACT_WINDOW): Despachador de vistas para el acceso vía menú. -->
+    <record id="action_biblioteca_libro" model="ir.actions.act_window">
+        <field name="name">Catálogo de Libros</field>
+        <field name="res_model">biblioteca.libro</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
